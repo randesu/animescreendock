@@ -1,0 +1,4 @@
+#Sun Aug 30 19:13:49 WIB 2026
+base.0=E\:\\FileServer\\projek\\AnimeScreenSaver_v10_CLOCK_WEATHER_DEVICE\\AnimeScreenSaver_v10\\app\\build\\intermediates\\dex\\debugAndroidTest\\mergeProjectDexDebugAndroidTest\\0\\classes.dex
+path.0=0/classes.dex
+renamed.0=classes.dex

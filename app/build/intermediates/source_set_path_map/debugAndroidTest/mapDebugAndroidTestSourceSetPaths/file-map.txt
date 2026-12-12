@@ -1,0 +1,4 @@
+com.example.animescreensaver.test.app-androidTest-0 E:\FileServer\projek\AnimeScreenSaver_v10_CLOCK_WEATHER_DEVICE\AnimeScreenSaver_v10\app\build\generated\res\resValues\androidTest\debug
+com.example.animescreensaver.test.app-mergeDebugAndroidTestResources-1 E:\FileServer\projek\AnimeScreenSaver_v10_CLOCK_WEATHER_DEVICE\AnimeScreenSaver_v10\app\build\intermediates\incremental\debugAndroidTest\mergeDebugAndroidTestResources\merged.dir
+com.example.animescreensaver.test.app-mergeDebugAndroidTestResources-2 E:\FileServer\projek\AnimeScreenSaver_v10_CLOCK_WEATHER_DEVICE\AnimeScreenSaver_v10\app\build\intermediates\incremental\debugAndroidTest\mergeDebugAndroidTestResources\stripped.dir
+com.example.animescreensaver.test.app-debugAndroidTest-3 E:\FileServer\projek\AnimeScreenSaver_v10_CLOCK_WEATHER_DEVICE\AnimeScreenSaver_v10\app\build\intermediates\merged_res\debugAndroidTest\mergeDebugAndroidTestResources
