@@ -261,7 +261,7 @@ class MainActivity : Activity() {
             setText(prefs.getString("weather_city", "Sampit"))
             setTextColor(Color.WHITE)
             setHintTextColor(0x99FFFFFF.toInt())
-            background = glassBackground(0x441FFFFFF, dp(12).toFloat())
+            background = glassBackground(0x44FFFFFF, dp(12).toFloat())
         }
         settingsPanel.addView(city, LinearLayout.LayoutParams(-1, dp(44)))
         settingsPanel.addView(settingsAction("Update weather") {
@@ -308,7 +308,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             setTextColor(Color.WHITE)
             setPadding(dp(14), 0, dp(14), 0)
-            background = glassBackground(0x332FFFFFF, dp(12).toFloat())
+            background = glassBackground(0x33FFFFFF, dp(12).toFloat())
             isClickable = true
             isFocusable = true
             setOnClickListener { action() }
