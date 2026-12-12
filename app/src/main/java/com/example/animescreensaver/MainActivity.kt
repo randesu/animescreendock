@@ -150,7 +150,7 @@ class MainActivity : Activity() {
             textSize = 14f
             setTextColor(Color.WHITE)
             setPadding(dp(16), dp(9), dp(16), dp(9))
-            background = glassBackground(0xB31A1A1A.toInt(), dp(24).toFloat())
+            background = glassBackground(0x331A1A1A.toInt(), dp(24).toFloat())
         }
         statusContainer.addView(weatherText)
 
@@ -169,6 +169,10 @@ class MainActivity : Activity() {
             gravity = Gravity.BOTTOM or Gravity.START
             setMargins(dp(22), 0, 0, dp(22))
         })
+        statusContainer.post {
+            applyBackdropBlur(weatherText, 8)
+            applyBackdropBlur(deviceText, 8)
+        }
 
         buildSettingsButton()
         buildSettingsPanel()
@@ -181,11 +185,14 @@ class MainActivity : Activity() {
             textSize = 22f
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
-            background = glassBackground(0xB31A1A1A.toInt(), dp(28).toFloat())
+            background = glassBackground(0x331A1A1A.toInt(), dp(28).toFloat())
             elevation = 8f
             setOnClickListener {
                 settingsPanel.visibility =
                     if (settingsPanel.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+                if (settingsPanel.visibility == View.VISIBLE) {
+                    settingsPanel.post { applyBackdropBlur(settingsPanel, 10) }
+                }
             }
         }
 
@@ -193,13 +200,14 @@ class MainActivity : Activity() {
             gravity = Gravity.BOTTOM or Gravity.END
             setMargins(0, 0, dp(22), dp(22))
         })
+        settingsButton.post { applyBackdropBlur(settingsButton, 8) }
     }
 
     private fun buildSettingsPanel() {
         settingsPanel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(22), dp(20), dp(22), dp(18))
-            background = glassBackground(0xE61A1A1A.toInt(), dp(24).toFloat())
+            background = glassBackground(0x441A1A1A.toInt(), dp(24).toFloat())
             elevation = 14f
             visibility = View.GONE
         }
@@ -330,6 +338,90 @@ class MainActivity : Activity() {
     private fun roundedBackground(color: Int, radius: Float): GradientDrawable =
         glassBackground(color, radius)
 
+    /**
+     * Creates a genuine frosted-glass backdrop from the wallpaper behind a surface.
+     * Work is done on a 1/6-resolution snapshot to keep the cost bounded on older devices.
+     */
+    private fun applyBackdropBlur(surface: View, radius: Int) {
+        if (surface.width <= 0 || surface.height <= 0 || background.width <= 0 || background.height <= 0) return
+        try {
+            val scale = 1f / 6f
+            val sourceW = (background.width * scale).toInt().coerceAtLeast(1)
+            val sourceH = (background.height * scale).toInt().coerceAtLeast(1)
+            val snapshot = android.graphics.Bitmap.createBitmap(
+                sourceW, sourceH, android.graphics.Bitmap.Config.ARGB_8888
+            )
+            val canvas = android.graphics.Canvas(snapshot)
+            canvas.scale(scale, scale)
+            background.draw(canvas)
+
+            val bgPos = IntArray(2)
+            val viewPos = IntArray(2)
+            background.getLocationOnScreen(bgPos)
+            surface.getLocationOnScreen(viewPos)
+            val left = ((viewPos[0] - bgPos[0]) * scale).toInt().coerceIn(0, sourceW - 1)
+            val top = ((viewPos[1] - bgPos[1]) * scale).toInt().coerceIn(0, sourceH - 1)
+            val right = ((viewPos[0] - bgPos[0] + surface.width) * scale).toInt().coerceIn(left + 1, sourceW)
+            val bottom = ((viewPos[1] - bgPos[1] + surface.height) * scale).toInt().coerceIn(top + 1, sourceH)
+            val crop = android.graphics.Bitmap.createBitmap(snapshot, left, top, right - left, bottom - top)
+            snapshot.recycle()
+
+            val blurred = boxBlur(crop, radius.coerceIn(2, 14))
+            crop.recycle()
+            val bitmapDrawable = android.graphics.drawable.BitmapDrawable(resources, blurred).apply {
+                gravity = Gravity.FILL
+            }
+            val tint = GradientDrawable().apply {
+                setColor(0x553F4655)
+                cornerRadius = dp(24).toFloat()
+                setStroke(dp(1), 0x66FFFFFF)
+            }
+            surface.background = android.graphics.drawable.LayerDrawable(
+                arrayOf(bitmapDrawable, tint)
+            )
+        } catch (_: Exception) {
+            // Keep the translucent glass fallback if bitmap capture is unavailable.
+        }
+    }
+
+    /** Small separable box blur suitable for the downsampled glass snapshot. */
+    private fun boxBlur(source: android.graphics.Bitmap, radius: Int): android.graphics.Bitmap {
+        val w = source.width
+        val h = source.height
+        val input = IntArray(w * h)
+        source.getPixels(input, 0, w, 0, 0, w, h)
+        val temp = IntArray(input.size)
+        val output = IntArray(input.size)
+
+        for (y in 0 until h) {
+            for (x in 0 until w) {
+                var a = 0; var r = 0; var g = 0; var b = 0; var n = 0
+                for (kx in (x - radius).coerceAtLeast(0)..(x + radius).coerceAtMost(w - 1)) {
+                    val c = input[y * w + kx]
+                    a += c ushr 24 and 0xff; r += c ushr 16 and 0xff
+                    g += c ushr 8 and 0xff; b += c and 0xff; n++
+                }
+                temp[y * w + x] = ((a / n) shl 24) or ((r / n) shl 16) or
+                    ((g / n) shl 8) or (b / n)
+            }
+        }
+        for (x in 0 until w) {
+            for (y in 0 until h) {
+                var a = 0; var r = 0; var g = 0; var b = 0; var n = 0
+                for (ky in (y - radius).coerceAtLeast(0)..(y + radius).coerceAtMost(h - 1)) {
+                    val c = temp[ky * w + x]
+                    a += c ushr 24 and 0xff; r += c ushr 16 and 0xff
+                    g += c ushr 8 and 0xff; b += c and 0xff; n++
+                }
+                output[y * w + x] = ((a / n) shl 24) or ((r / n) shl 16) or
+                    ((g / n) shl 8) or (b / n)
+            }
+        }
+        return android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888).also {
+            it.setPixels(output, 0, w, 0, 0, w, h)
+        }
+    }
+
     private fun updateDeviceStatus() {
         val intent = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val level = intent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
@@ -380,7 +472,9 @@ class MainActivity : Activity() {
         // Keep notifications until the user manually dismisses them.
         // Newest notification is placed at the top of the scroll stack.
         NotificationStore.all().forEach { item ->
-            notificationLayer.addView(createNotificationCard(item))
+            val card = createNotificationCard(item)
+            notificationLayer.addView(card)
+            card.post { applyBackdropBlur(card, 9) }
         }
 
         notificationScroll.post {
