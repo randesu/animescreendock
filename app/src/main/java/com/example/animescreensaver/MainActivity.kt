@@ -392,15 +392,16 @@ class MainActivity : Activity() {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(16), dp(12), dp(16), dp(12))
-            background = glassBackground(0xD91A1A1A.toInt(), dp(20).toFloat())
-            elevation = 3f
+            // Restore the original v10 notification dimensions and spacing.
+            setPadding(20, 16, 20, 16)
+            background = notificationGlassBackground()
+            elevation = dp(4).toFloat()
         }
 
         val iconView = ImageView(this).apply {
-            val iconSize = dp(48)
+            val iconSize = 64
             layoutParams = LinearLayout.LayoutParams(iconSize, iconSize).apply {
-                setMargins(0, 0, dp(14), 0)
+                setMargins(0, 0, 18, 0)
             }
             scaleType = ImageView.ScaleType.FIT_CENTER
             try {
@@ -417,15 +418,15 @@ class MainActivity : Activity() {
 
         content.addView(TextView(this).apply {
             text = item.appName
-            textSize = 12f
-            setTextColor(0xC7FFFFFF.toInt())
+            textSize = 15f
+            setTextColor(0xD9FFFFFF.toInt())
             maxLines = 1
         })
 
         if (item.title.isNotBlank()) {
             content.addView(TextView(this).apply {
                 text = item.title
-                textSize = 17f
+                textSize = 19f
                 setTextColor(Color.WHITE)
                 maxLines = 2
             })
@@ -434,21 +435,22 @@ class MainActivity : Activity() {
         if (item.text.isNotBlank()) {
             content.addView(TextView(this).apply {
                 text = item.text
-                textSize = 14f
-                setTextColor(0xD9FFFFFF.toInt())
-                maxLines = 2
+                textSize = 16f
+                setTextColor(0xE6FFFFFF.toInt())
+                maxLines = 4
             })
         }
 
         content.addView(TextView(this).apply {
             text = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(item.timestamp))
-            textSize = 11f
-            setTextColor(0x99FFFFFF.toInt())
-            setPadding(0, dp(3), 0, 0)
+            textSize = 12f
+            setTextColor(0xB3FFFFFF.toInt())
+            setPadding(0, 2, 0, 0)
         })
 
         card.addView(content, LinearLayout.LayoutParams(0, -2, 1f))
 
+        // Swipe left/right to manually dismiss; tap to open the source app.
         var downX = 0f
         var downY = 0f
         card.setOnTouchListener { view, event ->
@@ -461,7 +463,7 @@ class MainActivity : Activity() {
                 android.view.MotionEvent.ACTION_UP -> {
                     val dx = event.rawX - downX
                     val dy = event.rawY - downY
-                    if (kotlin.math.abs(dx) > dp(80) && kotlin.math.abs(dx) > kotlin.math.abs(dy)) {
+                    if (kotlin.math.abs(dx) > 120f && kotlin.math.abs(dx) > kotlin.math.abs(dy)) {
                         NotificationStore.remove(this, item.key)
                         view.animate()
                             .translationX(if (dx > 0) 900f else -900f)
@@ -469,7 +471,7 @@ class MainActivity : Activity() {
                             .setDuration(180)
                             .withEndAction { refreshNotificationCards() }
                             .start()
-                    } else if (kotlin.math.abs(dx) < dp(12) && kotlin.math.abs(dy) < dp(12)) {
+                    } else if (kotlin.math.abs(dx) < 20f && kotlin.math.abs(dy) < 20f) {
                         openSourceApp(item.packageName)
                     }
                     true
@@ -480,10 +482,23 @@ class MainActivity : Activity() {
 
         return card.apply {
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply {
-                setMargins(0, dp(6), 0, dp(6))
+                setMargins(0, 8, 0, 8)
             }
         }
     }
+
+    private fun notificationGlassBackground(): GradientDrawable =
+        GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(
+                0x8CFFFFFF.toInt(),
+                0x6BFFFFFF.toInt(),
+                0x78151B27.toInt()
+            )
+        ).apply {
+            cornerRadius = dp(24).toFloat()
+            setStroke(dp(1), 0x70FFFFFF)
+        }
 
     private fun openSourceApp(packageName: String) {
         try {
