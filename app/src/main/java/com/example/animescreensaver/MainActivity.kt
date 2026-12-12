@@ -104,15 +104,17 @@ class MainActivity : Activity() {
         }
 
         clock = TextView(this).apply {
-            textSize = prefs.getFloat("clock_size", 54f)
+            textSize = prefs.getFloat("clock_size", 60f)
             setTextColor(Color.WHITE)
-            setShadowLayer(8f, 0f, 2f, Color.BLACK)
+            letterSpacing = -0.025f
+            setShadowLayer(10f, 0f, 2f, 0x99000000.toInt())
         }
 
         date = TextView(this).apply {
-            textSize = 18f
-            setTextColor(Color.WHITE)
-            setShadowLayer(6f, 0f, 2f, Color.BLACK)
+            textSize = 16f
+            setTextColor(0xE6FFFFFF.toInt())
+            setPadding(2, dp(5), 0, 0)
+            setShadowLayer(6f, 0f, 2f, 0x99000000.toInt())
             visibility = if (prefs.getBoolean("show_date", true)) View.VISIBLE else View.GONE
         }
 
@@ -135,7 +137,7 @@ class MainActivity : Activity() {
             addView(notificationLayer, FrameLayout.LayoutParams(-1, -2))
         }
 
-        root.addView(notificationScroll, FrameLayout.LayoutParams(620, 520).apply {
+        root.addView(notificationScroll, FrameLayout.LayoutParams(dp(590), dp(500)).apply {
             gravity = Gravity.CENTER
         })
         val statusContainer = LinearLayout(this).apply {
@@ -145,19 +147,19 @@ class MainActivity : Activity() {
 
         weatherText = TextView(this).apply {
             text = "☁ Weather"
-            textSize = 15f
+            textSize = 14f
             setTextColor(Color.WHITE)
-            setPadding(18, 10, 18, 10)
-            background = roundedBackground(0x99111111.toInt(), 28f)
+            setPadding(dp(16), dp(9), dp(16), dp(9))
+            background = glassBackground(0xB31A1A1A.toInt(), dp(24).toFloat())
         }
         statusContainer.addView(weatherText)
 
         deviceText = TextView(this).apply {
             text = "🔋 --%  •  📶"
-            textSize = 15f
+            textSize = 14f
             setTextColor(Color.WHITE)
-            setPadding(18, 10, 18, 10)
-            background = roundedBackground(0x99111111.toInt(), 28f)
+            setPadding(dp(16), dp(9), dp(16), dp(9))
+            background = glassBackground(0xB31A1A1A.toInt(), dp(24).toFloat())
         }
         statusContainer.addView(deviceText, LinearLayout.LayoutParams(-2, -2).apply {
             setMargins(16, 0, 0, 0)
@@ -165,7 +167,7 @@ class MainActivity : Activity() {
 
         root.addView(statusContainer, FrameLayout.LayoutParams(-2, -2).apply {
             gravity = Gravity.BOTTOM or Gravity.START
-            setMargins(22, 0, 0, 22)
+            setMargins(dp(22), 0, 0, dp(22))
         })
 
         buildSettingsButton()
@@ -176,14 +178,10 @@ class MainActivity : Activity() {
     private fun buildSettingsButton() {
         val settingsButton = TextView(this).apply {
             text = "⚙"
-            textSize = 24f
+            textSize = 22f
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
-            background = GradientDrawable().apply {
-                setColor(0xAA111111.toInt())
-                cornerRadius = 34f
-                setStroke(1, 0x55FFFFFF)
-            }
+            background = glassBackground(0xB31A1A1A.toInt(), dp(28).toFloat())
             elevation = 8f
             setOnClickListener {
                 settingsPanel.visibility =
@@ -191,59 +189,42 @@ class MainActivity : Activity() {
             }
         }
 
-        root.addView(settingsButton, FrameLayout.LayoutParams(68, 68).apply {
+        root.addView(settingsButton, FrameLayout.LayoutParams(dp(56), dp(56)).apply {
             gravity = Gravity.BOTTOM or Gravity.END
-            setMargins(0, 0, 22, 22)
+            setMargins(0, 0, dp(22), dp(22))
         })
     }
 
     private fun buildSettingsPanel() {
         settingsPanel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(24, 20, 24, 20)
-            background = GradientDrawable().apply {
-                setColor(0xF0151515.toInt())
-                cornerRadius = 24f
-                setStroke(1, 0x55FFFFFF)
-            }
-            elevation = 12f
+            setPadding(dp(22), dp(20), dp(22), dp(18))
+            background = glassBackground(0xE61A1A1A.toInt(), dp(24).toFloat())
+            elevation = 14f
             visibility = View.GONE
         }
 
         settingsPanel.addView(TextView(this).apply {
             text = "Screen Saver Settings"
-            textSize = 22f
+            textSize = 21f
             setTextColor(Color.WHITE)
+            letterSpacing = -0.015f
+            setPadding(0, 0, 0, dp(12))
         })
 
-        settingsPanel.addView(Button(this).apply {
-            text = "Choose Background"
-            setOnClickListener { chooseBackground() }
-        })
-
-        settingsPanel.addView(Button(this).apply {
-            text = "Notification Access"
-            setOnClickListener { openNotificationSettings() }
-        })
-
-        settingsPanel.addView(Button(this).apply {
-            text = "Clear Notifications"
-            setOnClickListener {
-                NotificationStore.all().forEach {
-                    NotificationStore.remove(this@MainActivity, it.key)
-                }
-                refreshNotificationCards()
-            }
-        })
-
+        addSettingsSection("APPEARANCE")
+        settingsPanel.addView(settingsAction("Choose background") { chooseBackground() })
         settingsPanel.addView(TextView(this).apply {
             text = "Clock size"
-            textSize = 15f
-            setTextColor(Color.LTGRAY)
+            textSize = 13f
+            setTextColor(0xC9FFFFFF.toInt())
+            setPadding(0, dp(12), 0, 0)
         })
         settingsPanel.addView(SeekBar(this).apply {
             max = 40
             progress = (clock.textSize / resources.displayMetrics.scaledDensity - 40).toInt().coerceIn(0,40)
+            progressTintList = android.content.res.ColorStateList.valueOf(0xFFC7B6E2.toInt())
+            thumbTintList = android.content.res.ColorStateList.valueOf(0xFFE5D9F5.toInt())
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(b: SeekBar?, p: Int, fromUser: Boolean) {
                     clock.textSize = 40f + p
@@ -255,50 +236,99 @@ class MainActivity : Activity() {
         })
         settingsPanel.addView(Switch(this).apply {
             text = "Show date"
+            textSize = 14f
             setTextColor(Color.WHITE)
+            buttonTintList = android.content.res.ColorStateList.valueOf(0xFFC7B6E2.toInt())
             isChecked = prefs.getBoolean("show_date", true)
             setOnCheckedChangeListener { _, checked ->
                 date.visibility = if (checked) View.VISIBLE else View.GONE
                 prefs.edit().putBoolean("show_date", checked).apply()
             }
         })
+
+        addSettingsSection("WEATHER")
         settingsPanel.addView(TextView(this).apply {
-            text = "Weather city"
-            textSize = 15f
-            setTextColor(Color.LTGRAY)
+            text = "City"
+            textSize = 13f
+            setTextColor(0xC9FFFFFF.toInt())
+            setPadding(0, dp(4), 0, dp(2))
         })
         val city = EditText(this).apply {
-            hint = "City"
+            hint = "Enter city"
             setSingleLine()
+            textSize = 15f
+            setPadding(dp(12), 0, dp(12), 0)
             setText(prefs.getString("weather_city", "Sampit"))
             setTextColor(Color.WHITE)
+            setHintTextColor(0x99FFFFFF.toInt())
+            background = glassBackground(0x441FFFFFF, dp(12).toFloat())
         }
-        settingsPanel.addView(city)
-        settingsPanel.addView(Button(this).apply {
-            text = "Update Weather"
-            setOnClickListener {
-                val c = city.text.toString().trim()
-                if (c.isNotEmpty()) { prefs.edit().putString("weather_city", c).apply(); refreshWeather() }
+        settingsPanel.addView(city, LinearLayout.LayoutParams(-1, dp(44)))
+        settingsPanel.addView(settingsAction("Update weather") {
+            val c = city.text.toString().trim()
+            if (c.isNotEmpty()) {
+                prefs.edit().putString("weather_city", c).apply()
+                refreshWeather()
             }
         })
 
-        settingsPanel.addView(Button(this).apply {
-            text = "Close"
-            setOnClickListener { settingsPanel.visibility = View.GONE }
+        addSettingsSection("NOTIFICATIONS")
+        settingsPanel.addView(settingsAction("Notification access") { openNotificationSettings() })
+        settingsPanel.addView(settingsAction("Clear notifications") {
+            NotificationStore.all().forEach {
+                NotificationStore.remove(this@MainActivity, it.key)
+            }
+            refreshNotificationCards()
         })
 
-        root.addView(settingsPanel, FrameLayout.LayoutParams(420, -2).apply {
+        settingsPanel.addView(settingsAction("Close settings") {
+            settingsPanel.visibility = View.GONE
+        })
+
+        root.addView(settingsPanel, FrameLayout.LayoutParams(dp(380), -2).apply {
             gravity = Gravity.BOTTOM or Gravity.END
-            setMargins(0, 0, 22, 100)
+            setMargins(0, 0, dp(22), dp(90))
         })
     }
 
-    private fun roundedBackground(color: Int, radius: Float): GradientDrawable =
+    private fun addSettingsSection(label: String) {
+        settingsPanel.addView(TextView(this).apply {
+            text = label
+            textSize = 10f
+            letterSpacing = 0.12f
+            setTextColor(0xBFC7B6E2.toInt())
+            setPadding(0, dp(10), 0, dp(5))
+        })
+    }
+
+    private fun settingsAction(label: String, action: () -> Unit): TextView =
+        TextView(this).apply {
+            text = label
+            textSize = 14f
+            gravity = Gravity.CENTER_VERTICAL
+            setTextColor(Color.WHITE)
+            setPadding(dp(14), 0, dp(14), 0)
+            background = glassBackground(0x332FFFFFF, dp(12).toFloat())
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { action() }
+            layoutParams = LinearLayout.LayoutParams(-1, dp(42)).apply {
+                topMargin = dp(5)
+            }
+        }
+
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density + 0.5f).toInt()
+
+    private fun glassBackground(color: Int, radius: Float): GradientDrawable =
         GradientDrawable().apply {
             setColor(color)
             cornerRadius = radius
-            setStroke(1, 0x55FFFFFF)
+            setStroke(dp(1), 0x35FFFFFF)
         }
+
+    private fun roundedBackground(color: Int, radius: Float): GradientDrawable =
+        glassBackground(color, radius)
 
     private fun updateDeviceStatus() {
         val intent = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
@@ -362,20 +392,17 @@ class MainActivity : Activity() {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(20, 16, 20, 16)
-            background = GradientDrawable().apply {
-                setColor(0xE61E1E1E.toInt())
-                cornerRadius = 28f
-                setStroke(1, 0x55FFFFFF)
-            }
+            setPadding(dp(16), dp(12), dp(16), dp(12))
+            background = glassBackground(0xD91A1A1A.toInt(), dp(20).toFloat())
+            elevation = 3f
         }
 
-        // App icon
         val iconView = ImageView(this).apply {
-            val iconSize = 64
+            val iconSize = dp(48)
             layoutParams = LinearLayout.LayoutParams(iconSize, iconSize).apply {
-                setMargins(0, 0, 18, 0)
+                setMargins(0, 0, dp(14), 0)
             }
+            scaleType = ImageView.ScaleType.FIT_CENTER
             try {
                 setImageDrawable(packageManager.getApplicationIcon(item.packageName))
             } catch (_: Exception) {
@@ -390,36 +417,38 @@ class MainActivity : Activity() {
 
         content.addView(TextView(this).apply {
             text = item.appName
-            textSize = 15f
-            setTextColor(Color.LTGRAY)
+            textSize = 12f
+            setTextColor(0xC7FFFFFF.toInt())
+            maxLines = 1
         })
 
         if (item.title.isNotBlank()) {
             content.addView(TextView(this).apply {
                 text = item.title
-                textSize = 19f
+                textSize = 17f
                 setTextColor(Color.WHITE)
+                maxLines = 2
             })
         }
 
         if (item.text.isNotBlank()) {
             content.addView(TextView(this).apply {
                 text = item.text
-                textSize = 16f
-                setTextColor(Color.LTGRAY)
-                maxLines = 4
+                textSize = 14f
+                setTextColor(0xD9FFFFFF.toInt())
+                maxLines = 2
             })
         }
 
         content.addView(TextView(this).apply {
             text = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(item.timestamp))
-            textSize = 12f
-            setTextColor(Color.GRAY)
+            textSize = 11f
+            setTextColor(0x99FFFFFF.toInt())
+            setPadding(0, dp(3), 0, 0)
         })
 
         card.addView(content, LinearLayout.LayoutParams(0, -2, 1f))
 
-        // Swipe left/right to manually dismiss.
         var downX = 0f
         var downY = 0f
         card.setOnTouchListener { view, event ->
@@ -432,8 +461,7 @@ class MainActivity : Activity() {
                 android.view.MotionEvent.ACTION_UP -> {
                     val dx = event.rawX - downX
                     val dy = event.rawY - downY
-
-                    if (kotlin.math.abs(dx) > 120f && kotlin.math.abs(dx) > kotlin.math.abs(dy)) {
+                    if (kotlin.math.abs(dx) > dp(80) && kotlin.math.abs(dx) > kotlin.math.abs(dy)) {
                         NotificationStore.remove(this, item.key)
                         view.animate()
                             .translationX(if (dx > 0) 900f else -900f)
@@ -441,7 +469,7 @@ class MainActivity : Activity() {
                             .setDuration(180)
                             .withEndAction { refreshNotificationCards() }
                             .start()
-                    } else if (kotlin.math.abs(dx) < 20f && kotlin.math.abs(dy) < 20f) {
+                    } else if (kotlin.math.abs(dx) < dp(12) && kotlin.math.abs(dy) < dp(12)) {
                         openSourceApp(item.packageName)
                     }
                     true
@@ -452,7 +480,7 @@ class MainActivity : Activity() {
 
         return card.apply {
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply {
-                setMargins(0, 8, 0, 8)
+                setMargins(0, dp(6), 0, dp(6))
             }
         }
     }
