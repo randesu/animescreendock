@@ -141,7 +141,7 @@ class MainActivity : Activity() {
         // The bottom margin leaves room for the status pills while keeping new cards on-screen.
         root.addView(notificationScroll, FrameLayout.LayoutParams(-1, -1).apply {
             gravity = Gravity.TOP
-            setMargins(dp(216), dp(16), dp(216), dp(150))
+            setMargins(dp(259), dp(16), dp(259), dp(150))
         })
         val statusContainer = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
