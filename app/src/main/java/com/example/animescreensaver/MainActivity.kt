@@ -374,7 +374,7 @@ class MainActivity : Activity() {
             }
             val tint = GradientDrawable().apply {
                 setColor(0x553F4655)
-                cornerRadius = cornerRadius
+                setCornerRadius(cornerRadius)
                 setStroke(1f, 0x55FFFFFF)
             }
             surface.background = android.graphics.drawable.LayerDrawable(
