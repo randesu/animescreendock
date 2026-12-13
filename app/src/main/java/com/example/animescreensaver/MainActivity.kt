@@ -141,7 +141,7 @@ class MainActivity : Activity() {
         // The bottom margin leaves room for the status pills while keeping new cards on-screen.
         root.addView(notificationScroll, FrameLayout.LayoutParams(-1, -1).apply {
             gravity = Gravity.TOP
-            setMargins(dp(164), dp(16), dp(164), dp(150))
+            setMargins(dp(180), dp(16), dp(180), dp(150))
         })
         val statusContainer = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -371,7 +371,27 @@ class MainActivity : Activity() {
 
             val blurred = boxBlur(crop, radius.coerceIn(2, 14))
             crop.recycle()
-            val bitmapDrawable = android.graphics.drawable.BitmapDrawable(resources, blurred).apply {
+
+            // Mask the blurred wallpaper to the same rounded shape as the card.
+            // Without this, the rectangular bitmap can remain visible outside the glass border.
+            val masked = android.graphics.Bitmap.createBitmap(
+                blurred.width, blurred.height, android.graphics.Bitmap.Config.ARGB_8888
+            )
+            val maskCanvas = android.graphics.Canvas(masked)
+            val maskPath = android.graphics.Path().apply {
+                addRoundRect(
+                    0f, 0f, masked.width.toFloat(), masked.height.toFloat(),
+                    cornerRadius * scale, cornerRadius * scale,
+                    android.graphics.Path.Direction.CW
+                )
+            }
+            maskCanvas.save()
+            maskCanvas.clipPath(maskPath)
+            maskCanvas.drawBitmap(blurred, 0f, 0f, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG))
+            maskCanvas.restore()
+            blurred.recycle()
+
+            val bitmapDrawable = android.graphics.drawable.BitmapDrawable(resources, masked).apply {
                 gravity = Gravity.FILL
             }
             val tint = GradientDrawable().apply {
