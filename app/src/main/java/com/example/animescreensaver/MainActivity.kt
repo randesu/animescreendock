@@ -591,8 +591,8 @@ class MainActivity : Activity() {
                 0x78151B27.toInt()
             )
         ).apply {
-            cornerRadius = 28f
-            setStroke(1f, 0x55FFFFFF)
+            setCornerRadius(28f)
+            setStroke(1, 0x55FFFFFF)
         }
 
     private fun openSourceApp(packageName: String) {
