@@ -137,9 +137,11 @@ class MainActivity : Activity() {
             addView(notificationLayer, FrameLayout.LayoutParams(-1, -2))
         }
 
-        // Keep the original main-branch notification stack dimensions.
-        root.addView(notificationScroll, FrameLayout.LayoutParams(dp(620), dp(520)).apply {
-            gravity = Gravity.CENTER
+        // Keep notifications to the right of the clock and anchor the stack at the top.
+        // The bottom margin leaves room for the status pills while keeping new cards on-screen.
+        root.addView(notificationScroll, FrameLayout.LayoutParams(-1, -1).apply {
+            gravity = Gravity.TOP
+            setMargins(dp(164), dp(16), dp(164), dp(150))
         })
         val statusContainer = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
