@@ -343,7 +343,7 @@ class MainActivity : Activity() {
      * Creates a genuine frosted-glass backdrop from the wallpaper behind a surface.
      * Work is done on a 1/6-resolution snapshot to keep the cost bounded on older devices.
      */
-    private fun applyBackdropBlur(surface: View, radius: Int) {
+    private fun applyBackdropBlur(surface: View, radius: Int, cornerRadius: Float = dp(24).toFloat()) {
         if (surface.width <= 0 || surface.height <= 0 || background.width <= 0 || background.height <= 0) return
         try {
             val scale = 1f / 6f
@@ -374,8 +374,8 @@ class MainActivity : Activity() {
             }
             val tint = GradientDrawable().apply {
                 setColor(0x553F4655)
-                cornerRadius = dp(24).toFloat()
-                setStroke(dp(1), 0x66FFFFFF)
+                cornerRadius = cornerRadius
+                setStroke(1f, 0x55FFFFFF)
             }
             surface.background = android.graphics.drawable.LayerDrawable(
                 arrayOf(bitmapDrawable, tint)
@@ -475,7 +475,7 @@ class MainActivity : Activity() {
         NotificationStore.all().forEach { item ->
             val card = createNotificationCard(item)
             notificationLayer.addView(card)
-            card.post { applyBackdropBlur(card, 9) }
+            card.post { applyBackdropBlur(card, 9, 28f) }
         }
 
         notificationScroll.post {
@@ -591,8 +591,8 @@ class MainActivity : Activity() {
                 0x78151B27.toInt()
             )
         ).apply {
-            cornerRadius = dp(24).toFloat()
-            setStroke(dp(1), 0x70FFFFFF)
+            cornerRadius = 28f
+            setStroke(1f, 0x55FFFFFF)
         }
 
     private fun openSourceApp(packageName: String) {
