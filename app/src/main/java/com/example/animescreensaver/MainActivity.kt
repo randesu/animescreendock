@@ -137,7 +137,8 @@ class MainActivity : Activity() {
             addView(notificationLayer, FrameLayout.LayoutParams(-1, -2))
         }
 
-        root.addView(notificationScroll, FrameLayout.LayoutParams(dp(590), dp(500)).apply {
+        // Keep the original main-branch notification stack dimensions.
+        root.addView(notificationScroll, FrameLayout.LayoutParams(dp(620), dp(520)).apply {
             gravity = Gravity.CENTER
         })
         val statusContainer = LinearLayout(this).apply {
